@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RentalActions } from "@/components/rental-actions";
-import { Amounts, StatusBadge, type AmountRow } from "@/components/ui";
+import { Amounts, Rules, StatusBadge, type AmountRow } from "@/components/ui";
 import { actorText, nextStep, photoText, rules, statusText } from "@/config/text";
 import { dayLabel, dayOf, timeLabel } from "@/lib/dates";
 import { toman, toPersianDigits } from "@/lib/format";
 import { lateFee } from "@/lib/money";
 import { allowedActions, deadline, lateDays, settlement, type Rental } from "@/lib/rentals";
+import { privatePage } from "@/lib/seo";
 import { requireUser } from "@/lib/session";
 import { getRental } from "@/lib/store";
 
-export const metadata: Metadata = { title: "جزئیات اجاره" };
+export const metadata: Metadata = { title: "جزئیات اجاره", ...privatePage };
 
 function amountRows(rental: Rental, late: number): AmountRow[] {
   const rows: AmountRow[] = [
@@ -54,7 +56,10 @@ export default async function RentalPage({ params }: { params: Promise<{ id: str
   ].filter((note) => !!note);
   return (
     <div className="stack-large">
-      <div>
+      <div className="stack-small">
+        <Link className="back-link" href={role === "support" ? "/support" : `/rentals?tab=${role}`}>
+          {role === "support" ? "موردهای پشتیبانی" : "اجاره‌های من"}
+        </Link>
         <StatusBadge status={rental.status} />
         <h1>{rental.title}</h1>
         <p className="muted">
@@ -75,7 +80,7 @@ export default async function RentalPage({ params }: { params: Promise<{ id: str
             )}
             <RentalActions id={rental.id} actions={actions} policy={rental.policy} value={rental.value} deposit={rental.deposit} />
           </section>
-          {notes.map((note) => <section key={note.title}><h2>{note.title}</h2><p>{note.text}</p></section>)}
+          {notes.map((note) => <section key={note.title} className="panel stack-small"><h2>{note.title}</h2><p>{note.text}</p></section>)}
           {photos.length > 0 && (
             <section className="stack">
               <h2>عکس‌ها</h2>
@@ -96,7 +101,7 @@ export default async function RentalPage({ params }: { params: Promise<{ id: str
           )}
         </div>
         <div className="stack-large">
-          <section><h2>مبلغ‌ها</h2><Amounts rows={amountRows(rental, late)} /></section>
+          <section className="panel stack-small"><h2>مبلغ‌ها</h2><Amounts rows={amountRows(rental, late)} /></section>
           <section className="stack">
             <h2>تاریخچه</h2>
             <ol className="timeline">
@@ -110,11 +115,7 @@ export default async function RentalPage({ params }: { params: Promise<{ id: str
           </section>
           <details>
             <summary>قانون‌های این اجاره</summary>
-            <dl className="stack">
-              {rules(rental.policy, rental.value, rental.deposit).map((rule) => (
-                <div key={rule.title}><dt className="label">{rule.title}</dt><dd>{rule.text}</dd></div>
-              ))}
-            </dl>
+            <Rules items={rules(rental.policy, rental.value, rental.deposit)} />
           </details>
         </div>
       </div>

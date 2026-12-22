@@ -20,7 +20,7 @@ export function LoginForm({ next }: { next: string }) {
     <Form action={login} key="code">
       <input type="hidden" name="phone" value={phone} />
       <input type="hidden" name="next" value={next} />
-      <p className="panel">
+      <p className="info-box">
         نسخه‌ی آزمایشی است و پیامکی فرستاده نمی‌شود. کد شما: <strong data-testid="code">{toPersianDigits(sent.code)}</strong>
       </p>
       <Field name="code" label="کد ورود" numeric />
