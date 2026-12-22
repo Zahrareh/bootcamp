@@ -4,6 +4,9 @@ import { brand } from "../config/brand.ts";
 /** Set SITE_URL in production; canonical links, the sitemap and social cards are built from it. */
 export const siteUrl = new URL(process.env.SITE_URL ?? "http://localhost:3000");
 
+/** app/opengraph-image.png, rendered by scripts/og/render.sh. */
+export const SITE_IMAGE = "/opengraph-image.png";
+
 export const absoluteUrl = (path: string): string => new URL(path, siteUrl).toString();
 
 /**
@@ -14,16 +17,18 @@ export function pageMetadata({ title, description, path, type = "website", image
   title?: string; description: string; path: string; type?: "website" | "article";
   images?: { url: string; alt: string }[]; published?: string; modified?: string; authors?: string[];
 }): Metadata {
+  // A page that sets openGraph loses the file-based opengraph-image, so name it explicitly.
+  const shared = images ?? [{ url: SITE_IMAGE, alt: `${brand.name}؛ ${brand.tagline}` }];
   return {
     title,
     description,
     alternates: { canonical: path },
     openGraph: {
       type, locale: "fa_IR", siteName: brand.name, url: path, title: title ?? brand.name, description,
-      ...(images && { images }),
+      images: shared,
       ...(type === "article" && { publishedTime: published, modifiedTime: modified ?? published, authors }),
     },
-    twitter: { card: "summary_large_image", title: title ?? brand.name, description, ...(images && { images }) },
+    twitter: { card: "summary_large_image", title: title ?? brand.name, description, images: shared },
   };
 }
 
