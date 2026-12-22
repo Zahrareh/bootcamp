@@ -1,4 +1,4 @@
-"""Join the phase 1 documents into one Markdown report and zip it.
+"""Zip the phase 1 deliverables, and also join them into one Markdown report.
 
 Run from the project root: python3 tools/build_phase1.py
 """
@@ -9,17 +9,18 @@ from pathlib import Path
 
 DOCS = Path("docs/phase-1")
 OUT = Path("dist")
-# File and the section name that replaces links to it. The order is the brief's.
+# The order is the brief's. Each file is one graded deliverable.
 PARTS = [
-    ("01-problem-and-assumptions.md", "مرحله‌ی ۱"),
-    ("03-interview-reports.md", "مرحله‌ی ۲، گزارش مصاحبه‌ها"),
-    ("04-interim-findings.md", "مرحله‌ی ۲ و ۳، نتیجه‌ی مصاحبه‌ها"),
-    ("07-second-test.md", "مرحله‌ی ۴"),
-    ("05-competitors.md", "مرحله‌ی ۵"),
-    ("06-market-and-revenue.md", "مرحله‌ی ۶"),
-    ("08-decision.md", "مرحله‌ی ۷"),
-    ("09-presentation.md", "ارائه"),
+    "01-problem-card-and-assumptions.md",
+    "02-interview-reports.md",
+    "03-interview-findings.md",
+    "04-evidence-and-noise.md",
+    "05-second-test-report.md",
+    "06-alternatives-analysis.md",
+    "07-market-and-revenue-model.md",
+    "08-decision-and-product-statement.md",
 ]
+PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 UNFINISHED = re.compile(r"`[^`\n]*__[^`\n]*`|`(?:ثبت|دیده) نشده`|- \[ \]")
 
 
@@ -28,10 +29,9 @@ def prepare(text: str, prefix: str) -> str:
     text = re.sub(r"^(#+ )", r"#\1", text, flags=re.M)
     text = re.sub(r"\]\[(\d+)\]", rf"][{prefix}-\1]", text)
     text = re.sub(r"^\[(\d+)\]:", rf"[{prefix}-\1]:", text, flags=re.M)
-    for name, label in PARTS:
-        text = text.replace(f"`{name}`", label)
-    return text.replace("`02b-owner-interview-guide.md`", "راهنمای مصاحبه با صاحب لباس").replace(
-        "`02b`", "راهنمای مصاحبه با صاحب لباس")
+    for name in PARTS:
+        text = text.replace(f"`{name}`", f"بخش {name[1].translate(PERSIAN_DIGITS)}")
+    return text
 
 
 def raw_test_data(path: Path) -> str:
@@ -42,10 +42,10 @@ def raw_test_data(path: Path) -> str:
 
 
 def build() -> str:
-    parts = ["# گزارش فاز ۱: قرض دادن لباس مجلسی\n"]
-    for name, _ in PARTS:
+    parts = ["# گزارش فاز ۱: پلتفرم اجاره‌ی لباس مجلسی\n"]
+    for name in PARTS:
         text = prepare((DOCS / name).read_text(encoding="utf-8"), name[:2])
-        if name.startswith("07"):
+        if name.startswith("05"):
             text += raw_test_data(DOCS / "data/second-test.csv")
         parts.append(text.strip() + "\n")
     return "\n---\n\n".join(parts)
@@ -56,8 +56,9 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     (OUT / "phase-1-report.md").write_text(report, encoding="utf-8")
     with zipfile.ZipFile(OUT / "phase-1.zip", "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.write(OUT / "phase-1-report.md", "phase-1-report.md")
-        archive.write(DOCS / "data/second-test.csv", "second-test.csv")
+        for name in PARTS:
+            archive.write(DOCS / name, name)
+        archive.write(DOCS / "data/second-test.csv", "data/second-test.csv")
     print(f"Wrote {OUT / 'phase-1-report.md'} and {OUT / 'phase-1.zip'}")
     for number, line in enumerate(report.split("\n"), 1):
         if UNFINISHED.search(line):
