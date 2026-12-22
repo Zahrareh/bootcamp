@@ -1,40 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import "vazirmatn/Vazirmatn-Variable-font-face.css";
 import "./tokens.css";
 import "./globals.css";
-import { brand, demoMode } from "@/config/brand";
-import { currentUser } from "@/lib/session";
-import { logout } from "./actions";
+import { SiteFooter } from "@/components/site-footer";
+import { brand } from "@/config/brand";
+import { siteUrl } from "@/lib/seo";
 
-export const metadata: Metadata = { title: { default: brand.name, template: `%s | ${brand.name}` }, description: brand.tagline };
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+const description = "لباس مجلسی را برای یک مراسم از کمد یک نفر دیگر اجاره کنید، یا لباس خودتان را اجاره بدهید. ودیعه، خشکشویی و خسارت از قبل قانون روشن دارند.";
 
-export default async function Layout({ children }: { children: ReactNode }) {
-  const user = await currentUser();
+export const metadata: Metadata = {
+  metadataBase: siteUrl,
+  title: { default: `${brand.name}؛ ${brand.tagline}`, template: `%s | ${brand.name}` },
+  description,
+  applicationName: brand.name,
+  openGraph: { type: "website", locale: "fa_IR", siteName: brand.name, description },
+  twitter: { card: "summary_large_image" },
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#faf6f1" };
+
+/**
+ * Only what every page shares. The header lives in the (app) and (site) layouts,
+ * because only (app) pages read the session; (site) pages stay static.
+ */
+export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
       <body>
-        <header className="site-header">
-          <div className="container">
-            <Link className="brand" href="/">{brand.name}</Link>
-            <nav aria-label="اصلی">
-              <Link href="/garments/new">ثبت لباس</Link>
-              {user && <Link href="/rentals">اجاره‌های من</Link>}
-              {user?.is_support ? <Link href="/support">پشتیبانی</Link> : null}
-            </nav>
-            {user
-              ? <form action={logout}><button>خروج ({user.name})</button></form>
-              : <Link href="/login">ورود</Link>}
-          </div>
-        </header>
-        <main><div className="container">{children}</div></main>
-        {demoMode && (
-          <footer className="site-footer">
-            <div className="container small muted">نسخه‌ی آزمایشی. پرداخت‌ها شبیه‌سازی می‌شوند و پولی جابه‌جا نمی‌شود.</div>
-          </footer>
-        )}
+        <a className="skip-link" href="#main">رفتن به محتوای اصلی</a>
+        {children}
+        <SiteFooter />
       </body>
     </html>
   );

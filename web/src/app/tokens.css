@@ -1,32 +1,56 @@
-/* The visual identity. Change the look of the whole product here. */
+/* The visual identity. Change the look of the whole product here; globals.css only uses these names. */
 :root {
-  --color-primary: #0e5a57;
-  --color-primary-strong: #0a4341;
+  /* Evening wear: a deep wine, champagne gold and warm ivory paper. */
+  --color-primary: #6b1f3f;
+  --color-primary-strong: #521530;
+  --color-primary-soft: #f6e9ee;
   --color-on-primary: #ffffff;
-  --color-accent: #e0a526;
-  --color-ink: #1b2322;
-  --color-muted: #5a6664;
-  --color-page: #ffffff;
-  --color-surface: #f3f6f5;
-  --color-line: #d5dddb;
+  --color-accent: #c9a063;          /* decoration only: lines, dots, the eyebrow rule */
+  --color-focus: #a8691a;           /* 3:1 or more against page and surface */
+  --color-ink: #241a1f;
+  --color-muted: #6b5d63;
+  --color-page: #faf6f1;
+  --color-surface: #f2ebe3;
+  --color-raised: #ffffff;
+  --color-line: #e6dcd2;
+  --color-control: #9a8a91;         /* borders of inputs: 3:1 against the page */
   --color-danger: #b3261e;
   --color-danger-surface: #fbecea;
+  --color-success: #2f6b4f;
+  --color-success-surface: #e7f1eb;
+  --color-night: #2a1420;           /* dark bands: hero card, call-to-action strip */
+  --color-on-night: #fbf6ef;
 
   --font: "Vazirmatn", Tahoma, sans-serif;
+  --text-xs: 0.8125rem;
   --text-small: 0.875rem;
   --text-base: 1rem;
   --text-large: 1.25rem;
-  --text-title: clamp(1.625rem, 1.2rem + 1.8vw, 2.375rem);
+  --text-xl: 1.5rem;
+  --text-title: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+  --text-display: clamp(2.125rem, 1.3rem + 3.6vw, 3.625rem);
+  --leading: 1.85;
+  --leading-tight: 1.35;
 
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
 
-  --radius: 10px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(36 26 31 / 0.06);
+  --shadow: 0 1px 2px rgb(36 26 31 / 0.05), 0 12px 28px -16px rgb(36 26 31 / 0.28);
+
   --control-height: 48px;
   --page-width: 1160px;
+  --text-width: 680px;
 }

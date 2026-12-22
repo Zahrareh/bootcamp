@@ -33,13 +33,24 @@ export function GarmentCard({ garment }: { garment: Garment }) {
   return (
     <Link className="garment" href={`/garments/${garment.id}`}>
       <img src={`/photos/${garment.photos[0]}`} alt={garment.title} loading="lazy" />
-      <div>
-        <h2>{garment.title}</h2>
-        <p className="price">{toman(garment.rent)}</p>
-        <p className="small muted">سایز {toPersianDigits(garment.size)}</p>
+      <div className="stack-small">
+        <h3>{garment.title}</h3>
+        <div className="garment-meta">
+          <p className="price">{toman(garment.rent)}</p>
+          <span className="tag">سایز {toPersianDigits(garment.size)}</span>
+        </div>
         <p className="small muted">ودیعه {toman(quote(garment.value, garment.rent, policy).deposit)}</p>
       </div>
     </Link>
+  );
+}
+
+/** The policy rules as a definition list, shared by the dress page and the rules page. */
+export function Rules({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <dl className="rules">
+      {items.map((rule) => <div key={rule.title}><dt className="label">{rule.title}</dt><dd>{rule.text}</dd></div>)}
+    </dl>
   );
 }
 

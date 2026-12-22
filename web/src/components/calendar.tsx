@@ -5,8 +5,10 @@ import { addDays, dayLabel, dayRange, jalali, monthLabel, weekday, type Day } fr
 import { toPersianDigits } from "@/lib/format";
 
 /** A Persian month grid. The parent decides what picking a day means. */
-export function Calendar({ from, days, blocked, selected, onPick }: {
+export function Calendar({ from, days, blocked, selected, onPick, focus }: {
   from: Day; days: number; blocked: Day[]; selected: Day[]; onPick: (day: Day) => void;
+  /** Opens on the month of this day instead of the first one. */
+  focus?: Day;
 }) {
   const months = useMemo(() => {
     const groups = new Map<string, Day[]>();
@@ -16,7 +18,7 @@ export function Calendar({ from, days, blocked, selected, onPick }: {
     }
     return [...groups];
   }, [from, days]);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.max(0, months.findIndex(([, shown]) => focus !== undefined && shown.includes(focus))));
   const [label, shown] = months[index];
   return (
     <div>

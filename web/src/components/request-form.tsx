@@ -7,10 +7,12 @@ import { toPersianDigits } from "@/lib/format";
 import { Calendar } from "./calendar";
 import { FieldError, Form, Submit } from "./form";
 
-export function RequestForm({ garmentId, today, horizon, unavailable, maxDays }: {
+export function RequestForm({ garmentId, today, horizon, unavailable, maxDays, initial = [], loggedIn }: {
   garmentId: string; today: Day; horizon: number; unavailable: Day[]; maxDays: number;
+  /** Days picked before a detour through the login page. */
+  initial?: Day[]; loggedIn: boolean;
 }) {
-  const [range, setRange] = useState<Day[]>([]);
+  const [range, setRange] = useState<Day[]>(initial);
   const [start, end = start] = range;
 
   function pick(day: Day) {
@@ -26,11 +28,14 @@ export function RequestForm({ garmentId, today, horizon, unavailable, maxDays }:
       <input type="hidden" name="end" value={end ?? ""} />
       <h2>چه روزهایی لازمش دارید؟</h2>
       <p className="muted">روز گرفتن و روز پس دادن را انتخاب کنید؛ حداکثر {toPersianDigits(maxDays)} روز.</p>
-      <Calendar from={today} days={horizon} blocked={unavailable} selected={start ? dayRange(start, end) : []} onPick={pick} />
+      <Calendar from={today} days={horizon} blocked={unavailable} focus={initial[0]} selected={start ? dayRange(start, end) : []} onPick={pick} />
       <p aria-live="polite">{start ? `از ${dayLabel(start)} تا ${dayLabel(end)}` : "هنوز روزی انتخاب نشده"}</p>
       <FieldError name="dates" />
       <Submit>درخواست اجاره</Submit>
-      <p className="small muted">بعد از تایید صاحب لباس پرداخت می‌کنید.</p>
+      <p className="small muted">
+        {loggedIn ? "" : "اول وارد می‌شوید؛ روزهایی که انتخاب کرده‌اید سر جایش می‌ماند. "}
+        بعد از تایید صاحب لباس پرداخت می‌کنید.
+      </p>
     </Form>
   );
 }

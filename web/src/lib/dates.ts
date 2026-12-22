@@ -57,3 +57,6 @@ export const timeLabel = (time: number): string =>
 
 /** 0 is Saturday, the first day of the Iranian week. */
 export const weekday = (day: Day): number => (new Date(`${day}T00:00:00Z`).getUTCDay() + 1) % 7;
+
+/** With the year, for dates that may be far from today: "۲۴ آذر ۱۴۰۵". */
+export const dateLabel = (day: Day): string => `${dayLabel(day)} ${toPersianDigits(jalali(day).year)}`;

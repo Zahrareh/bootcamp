@@ -123,7 +123,9 @@ export async function deleteGarment(form: FormData): Promise<FormState> {
 export async function requestGarment(form: FormData): Promise<FormState> {
   return guard(async () => {
     const garmentId = text(form, "garmentId");
-    const user = await requireUser(`/garments/${garmentId}`);
+    const dates = new URLSearchParams({ start: text(form, "start"), end: text(form, "end") });
+    // Logging in comes back to the same dress with the same days picked.
+    const user = await requireUser(`/garments/${encodeURIComponent(garmentId)}?${dates}`);
     const id = requestRental(garmentId, user.id, text(form, "start"), text(form, "end"), Date.now());
     redirect(`/rentals/${id}`);
   });
