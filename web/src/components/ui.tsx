@@ -39,7 +39,7 @@ export function GarmentCard({ garment }: { garment: Garment }) {
           <p className="price">{toman(garment.rent)}</p>
           <span className="tag">سایز {toPersianDigits(garment.size)}</span>
         </div>
-        <p className="small muted">ودیعه‌ی برگشتی {toman(quote(garment.value, garment.rent, policy).deposit)}</p>
+        <p className="small muted">ودیعه {toman(quote(garment.value, garment.rent, policy).deposit)}</p>
       </div>
     </Link>
   );
