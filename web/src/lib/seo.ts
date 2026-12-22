@@ -3,6 +3,9 @@ import { brand } from "../config/brand.ts";
 
 /** Set SITE_URL in production; canonical links, the sitemap and social cards are built from it. */
 export const siteUrl = new URL(process.env.SITE_URL ?? "http://localhost:3000");
+if (!process.env.SITE_URL && process.env.NODE_ENV === "production") {
+  console.warn("SITE_URL is not set: canonical links, the sitemap and share images will point to localhost.");
+}
 
 /** app/opengraph-image.png, rendered by scripts/og/render.sh. */
 export const SITE_IMAGE = "/opengraph-image.png";
@@ -20,7 +23,8 @@ export function pageMetadata({ title, description, path, type = "website", image
   // A page that sets openGraph loses the file-based opengraph-image, so name it explicitly.
   const shared = images ?? [{ url: SITE_IMAGE, alt: `${brand.name}؛ ${brand.tagline}` }];
   return {
-    title,
+    // A `title: undefined` key would override the layout's default title with an empty one.
+    ...(title && { title }),
     description,
     alternates: { canonical: path },
     openGraph: {
