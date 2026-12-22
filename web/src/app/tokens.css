@@ -1,0 +1,32 @@
+/* The visual identity. Change the look of the whole product here. */
+:root {
+  --color-primary: #0e5a57;
+  --color-primary-strong: #0a4341;
+  --color-on-primary: #ffffff;
+  --color-accent: #e0a526;
+  --color-ink: #1b2322;
+  --color-muted: #5a6664;
+  --color-page: #ffffff;
+  --color-surface: #f3f6f5;
+  --color-line: #d5dddb;
+  --color-danger: #b3261e;
+  --color-danger-surface: #fbecea;
+
+  --font: "Vazirmatn", Tahoma, sans-serif;
+  --text-small: 0.875rem;
+  --text-base: 1rem;
+  --text-large: 1.25rem;
+  --text-title: clamp(1.625rem, 1.2rem + 1.8vw, 2.375rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius: 10px;
+  --control-height: 48px;
+  --page-width: 1160px;
+}
