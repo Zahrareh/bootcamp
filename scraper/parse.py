@@ -15,12 +15,13 @@ _HANDLE = re.compile(r"(?<![\w/])@[A-Za-z0-9_.]{3,}")
 _SEP = r"[\s\-‌().]*"
 _PHONE = re.compile(
     rf"(?<!\d)(?:(?:\+|00)98{_SEP}|0)(?:9(?:{_SEP}\d){{9}}|[1-8]\d(?:{_SEP}\d){{8}})(?!\d)")
-_PRICE = re.compile(r"\d[\d,٬،./]*\s*(?:(?:هزار|میلیون)\s*)?(?:تومان|تومن|ریال)")
+_PRICE = re.compile(r"(\d[\d,٬،./]*)\s*(هزار|میلیون|ملیون)?\s*(?:تومان|تومن|ریال)")
+MIN_PRICE = 50_000  # sellers type 1,000 when they do not want to state a price
 _TERMS = re.compile("ودیعه|بیعانه|خسارت|خشکشویی|خشک‌شویی|کارت ملی|کارمزد|سفته|ضمانت|اجاره|کرایه")
 _RELEVANT = re.compile("مجلسی|لباس شب|نامزدی|عقد|حنابندان|پیراهن|ماکسی")
 _SHOP = re.compile("مزون|گالری|بوتیک|فروشگاه|آتلیه|کالکشن|شعبه|همکار|پیج ما|مدل‌های متنوع|تنوع بالا")
 _PERSONAL = re.compile(
-    "لباس خودم|برای خودم|عروسی خودم|شخصی|(?:یک|یه|1)[ ‌]?(?:بار|دفعه|شب) (?:پوشید|استفاده|تن)")
+    "لباس خودم|برای خودم|عروسی خودم|(?:یک|یه|1)[ ‌]?(?:بار|دفعه|شب) (?:پوشید|استفاده|تن)")
 
 
 def clean(text: str) -> str:
@@ -115,8 +116,28 @@ def ad_links(document: Document, page_url: str, limit: int) -> list[tuple[str, s
     return list(found.items())[:limit]
 
 
+def ad_body(text: str) -> str:
+    """The seller's own description, without the site's menus around it.
+
+    Menus contain words such as "وسایل شخصی" that would mislead seller_type.
+    """
+    lines = text.split("\n")
+    if "توضیحات" not in lines:
+        return ""
+    body = lines[lines.index("توضیحات") + 1:]
+    for i, line in enumerate(body):
+        if line.startswith(("یادداشت تنها", "گزارش آگهی", "تصویر 1 از")):
+            return "\n".join(body[:i])
+    return "\n".join(body)
+
+
 def prices(text: str) -> list[str]:
-    return list(dict.fromkeys(m.group().strip() for m in _PRICE.finditer(clean(text))))[:5]
+    found = []
+    for match in _PRICE.finditer(clean(text)):
+        number = re.sub(r"\D", "", match[1])
+        if match[2] or int(number) >= MIN_PRICE:
+            found.append(match.group().strip())
+    return list(dict.fromkeys(found))[:5]
 
 
 def key_sentences(text: str, limit: int = 12) -> list[str]:

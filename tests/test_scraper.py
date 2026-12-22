@@ -19,8 +19,8 @@ PAGES = {
     "/list": (200, """<a href="/v/one"><h2>اجاره لباس مجلسی مزون</h2><div>۸۰۰ هزار تومان</div></a>
         <a href="/v/one?x=1">تکراری</a><a href="/v/two"><h2>لباس مجلسی</h2></a>
         <a href="/v/gone"><h2>کت مردانه</h2></a><a href="https://other.test/v/x">بیرونی</a>"""),
-    "/v/one": (200, "<title>لباس</title><p>مزون نمونه، تماس ۰۹۱۲۳۴۵۶۷۸۹</p>"),
-    "/v/two": (200, "<p>فقط یک بار پوشیده شده. ۱,۲۰۰,۰۰۰ تومان</p>"),
+    "/v/one": (200, "<title>لباس</title><p>وسایل شخصی</p><p>توضیحات</p><p>مزون نمونه، تماس ۰۹۱۲۳۴۵۶۷۸۹</p><p>گزارش آگهی</p>"),
+    "/v/two": (200, "<p>۱,۲۰۰,۰۰۰ تومان</p><p>توضیحات</p><p>فقط یک بار پوشیده شده.</p>"),
     "/empty": (200, "<div>بدون آگهی</div>"),
     "/article": (200, LONG),
     "/thin": (200, "<script>app()</script><div>صبر کنید</div>"),
@@ -125,6 +125,15 @@ class ParseTest(unittest.TestCase):
     def test_unclear_seller_is_not_guessed(self):
         self.assertEqual(parse.seller_type("اجاره لباس مجلسی"), "نامشخص")
         self.assertEqual(parse.seller_type("مزون، لباس خودم"), "نامشخص")
+
+    def test_site_menu_is_not_the_ad(self):
+        page = "وسایل شخصی\nلباس\nتوضیحات\nاجاره لباس\nگزارش آگهی\nفروشگاه"
+        self.assertEqual(parse.ad_body(page), "اجاره لباس")
+        self.assertEqual(parse.ad_body("وسایل شخصی"), "")
+        self.assertEqual(parse.seller_type("وسایل شخصی"), "نامشخص")
+
+    def test_placeholder_prices_are_dropped(self):
+        self.assertEqual(parse.prices("۱,۰۰۰ تومان، ۱ تومن، ۵ میلیون تومان"), ["5 میلیون تومان"])
 
     def test_skips_scripts(self):
         self.assertEqual(parse.read("<svg/><script>x</script><p>سلام</p>").text, "سلام")

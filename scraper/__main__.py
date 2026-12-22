@@ -41,12 +41,12 @@ def collect_ad(url: str, card: str, fetcher: Fetcher) -> dict:
     document = parse.read(page.html) if page.outcome == "ok" else parse.Document()
     card, text = parse.redact(card), parse.redact(document.text)
     title = card.split("\n")[0] or parse.redact(document.title) or "بدون عنوان"
-    # Judge by the ad itself: the end of an ad page often lists other people's ads.
-    own_text = text[:2000]
-    return {"url": url, "title": title, "outcome": page.outcome, "status": page.status,
-            "seller": parse.seller_type(f"{card}\n{own_text}"),
+    body = parse.ad_body(text)[:2000]
+    outcome = "thin" if page.outcome == "ok" and not body else page.outcome
+    return {"url": url, "title": title, "outcome": outcome, "status": page.status,
+            "seller": parse.seller_type(f"{card}\n{body}"),
             "relevant": parse.is_relevant(f"{card}\n{document.title}"),
-            "prices": parse.prices(f"{card}\n{own_text}"), "text": own_text}
+            "prices": parse.prices(f"{card}\n{text[:2000]}"), "text": body}
 
 
 def main(argv: list[str] | None = None, sources: list[Source] = SOURCES) -> int:
